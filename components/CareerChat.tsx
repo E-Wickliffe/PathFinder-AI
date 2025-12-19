@@ -3,12 +3,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, User, Bot, Sparkles } from 'lucide-react';
 import { getGeminiClient } from '../services/geminiService';
 import { ChatMessage } from '../types';
+import { MAX_FREE_USAGE } from '../App';
 
 interface CareerChatProps {
   onUsage: () => void;
+  usageCount: number;
 }
 
-const CareerChat: React.FC<CareerChatProps> = ({ onUsage }) => {
+const CareerChat: React.FC<CareerChatProps> = ({ onUsage, usageCount }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: 'model', text: "Hello! I'm your AI Vocational Coach. How can I help you with your career today? We can discuss career switches, salary negotiations, or skill roadmaps." }
   ]);
@@ -29,7 +31,6 @@ const CareerChat: React.FC<CareerChatProps> = ({ onUsage }) => {
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
-    onUsage();
 
     try {
       const ai = getGeminiClient();
@@ -43,6 +44,7 @@ const CareerChat: React.FC<CareerChatProps> = ({ onUsage }) => {
       const result = await chat.sendMessage({ message: input });
       const modelMessage: ChatMessage = { role: 'model', text: result.text || "I'm sorry, I couldn't process that." };
       setMessages(prev => [...prev, modelMessage]);
+      onUsage(); // Increment usage after successful response
     } catch (error) {
       console.error(error);
       setMessages(prev => [...prev, { role: 'model', text: "Error: Could not connect to the AI service. Please check your internet connection." }]);
@@ -53,9 +55,14 @@ const CareerChat: React.FC<CareerChatProps> = ({ onUsage }) => {
 
   return (
     <div className="flex flex-col h-[calc(100vh-180px)] bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center gap-2">
-        <Sparkles className="text-indigo-600" size={20} />
-        <h2 className="font-bold text-slate-800">AI Career Coach</h2>
+      <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkles className="text-indigo-600" size={20} />
+          <h2 className="font-bold text-slate-800">AI Career Coach</h2>
+        </div>
+        <div className="text-[10px] font-bold text-slate-400 bg-white px-2 py-1 rounded-lg border border-slate-100">
+          FREE CREDITS: {MAX_FREE_USAGE - usageCount}/{MAX_FREE_USAGE}
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">

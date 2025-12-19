@@ -17,10 +17,20 @@ export interface ChatMessage {
   text: string;
 }
 
+export interface UserProfile {
+  name: string;
+  email: string;
+  avatar?: string;
+  linkedInConnected: boolean;
+  skills: string[];
+}
+
 export enum AppView {
+  AUTH = 'auth',
   LANDING = 'landing',
   DASHBOARD = 'dashboard',
   CHAT = 'chat',
   INTERVIEW = 'interview',
-  RESUME = 'resume'
+  RESUME = 'resume',
+  SOCIAL_SYNC = 'social_sync'
 }
