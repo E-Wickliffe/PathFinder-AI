@@ -1,0 +1,8 @@
+{
+  "name": "PathFinder AI: Your Vocational Coach",
+  "description": "A comprehensive career development platform featuring AI-powered assessments, live mock interviews, resume analysis, and personalized skill roadmaps.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
